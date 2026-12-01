@@ -2,10 +2,10 @@
   "manifest_version":3,
   "name":"BugClip for Jira",
   "description":"Capture a tab, describe a bug, and submit it to the Jira Cloud project you choose.",
-  "version":"0.1.0",
+  "version":"0.2.0",
   "minimum_chrome_version":"116",
   "action":{"default_popup":"popup.html","default_title":"BugClip"},
   "background":{"service_worker":"worker.js","type":"module"},
-  "permissions":["tabCapture","offscreen","storage","activeTab"],
+  "permissions":["tabCapture","offscreen","storage","activeTab","scripting"],
   "optional_host_permissions":["https://*.atlassian.net/*"]
 }

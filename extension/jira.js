@@ -10,9 +10,9 @@ export function safePage(value) {
   try { const u = new URL(value); return ['https:', 'http:'].includes(u.protocol) ? u.origin : ''; }
   catch { return ''; }
 }
-export function report({ steps, actual, expected, error, page }) {
+export function report({ steps, actual, expected, error, page, network }) {
   return [['재현 단계', steps], ['실제 결과', actual], ['기대 결과', expected],
-    ['오류 메모', error], ['페이지 출처', safePage(page)]]
+    ['오류 메모', error], ['페이지 출처', safePage(page)], ['네트워크 상태', network]]
     .filter(([,v]) => v?.trim()).map(([k,v]) => [k,v.trim()]);
 }
 export function adf(sections) {
@@ -21,6 +21,11 @@ export function adf(sections) {
     {type:'heading',attrs:{level:3},content:[text(label)]},
     ...body.replace(/\r/g,'').split('\n').map(x=>({type:'paragraph',content:x?[text(x)]:[]}))
   ])};
+}
+export function issueKey(value) {
+  const key=String(value??'').trim().toUpperCase();
+  if(!/^[A-Z][A-Z0-9_]*-\d{1,12}$/.test(key))throw new Error('상위 티켓 키를 입력해 주세요. 예: PROJ-123');
+  return key;
 }
 export function jira(config, transport = fetch) {
   const origin = site(config.site);
@@ -52,9 +57,16 @@ export function jira(config, transport = fetch) {
   return {
     projects: () => list('project/search','values'),
     types: project => list('issue/createmeta/'+encodeURIComponent(project)+'/issuetypes','issueTypes'),
+    parent: async input => {
+      const key=issueKey(input);
+      const res=await call('issue/'+encodeURIComponent(key)+'?fields=summary,project,issuetype');
+      if(!res.fields?.project?.id || res.fields?.issuetype?.subtask!==false)
+        throw new Error('이미 하위 작업인 티켓은 상위로 선택할 수 없어요.');
+      return {key:issueKey(res.key),summary:res.fields.summary,project:String(res.fields.project.id)};
+    },
     create: (data) => call('issue',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({fields:{project:{id:data.project},issuetype:{id:data.type},
-        summary:data.title.trim(),description:adf(data.sections)}})}),
+        summary:data.title.trim(),description:adf(data.sections),...(data.parent?{parent:{key:issueKey(data.parent)}}:{})}})}),
     attach: (key, blob) => {
       const body = new FormData();
       body.append('file',blob,'bugclip.webm');

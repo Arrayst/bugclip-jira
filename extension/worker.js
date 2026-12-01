@@ -1,4 +1,5 @@
 import { safePage } from './jira.js';
+import { networkSnapshot } from './network.js';
 let opening;
 let starting = false;
 const recorderContexts = () => chrome.runtime.getContexts({contextTypes:['OFFSCREEN_DOCUMENT']});
@@ -31,7 +32,18 @@ chrome.runtime.onMessage.addListener((m,s,reply)=>{
     }
     if(m.action==='stop') {
       await ensureRecorder();
-      const r=await chrome.runtime.sendMessage({to:'recorder',action:'stop'});
+      let network=null, networkUnavailable=false;
+      if(m.withNetwork===true){
+        try{
+          const rec=await chrome.runtime.sendMessage({to:'recorder',action:'status'});
+          const [active]=await chrome.tabs.query({active:true,currentWindow:true});
+          if(!rec?.recording || active?.id!==rec.tabId || safePage(active.url??'')!==rec.page)throw new Error();
+          const results=await chrome.scripting.executeScript({target:{tabId:active.id},func:networkSnapshot,args:[rec.started]});
+          network=results[0]?.result??null;
+          if(!network)throw new Error();
+        }catch{networkUnavailable=true;}
+      }
+      const r=await chrome.runtime.sendMessage({to:'recorder',action:'stop',network,networkUnavailable});
       if(!r?.ok) throw new Error(r?.error??'녹화를 종료하지 못했어요.');
       await editor(); return;
     }
@@ -43,7 +55,7 @@ chrome.runtime.onMessage.addListener((m,s,reply)=>{
       if(!tab?.id||!safePage(tab.url??''))throw new Error('일반 웹 페이지에서 확장을 눌러 주세요.');
       const streamId=await chrome.tabCapture.getMediaStreamId({targetTabId:tab.id});
       await ensureRecorder();
-      const r=await chrome.runtime.sendMessage({to:'recorder',action:'start',streamId,page:safePage(tab.url)});
+      const r=await chrome.runtime.sendMessage({to:'recorder',action:'start',streamId,tabId:tab.id,page:safePage(tab.url)});
       if(!r?.ok)throw new Error(r?.error??'녹화를 시작하지 못했어요.');
     } finally {starting=false;}
   })().then(data=>reply({ok:true,...data}),e=>reply({ok:false,error:e.message}));

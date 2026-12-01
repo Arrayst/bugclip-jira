@@ -46,3 +46,21 @@ test('does not leak server error text or retry writes automatically',async()=>{
   await assert.rejects(client.attach('BR-42',new Blob(['demo'])),e=>e.status===403&&!e.message.includes('private service details'));
   assert.equal(calls,1);
 });
+
+test('resolves a parent key and puts that verified parent on a child payload',async()=>{
+  const calls=[];
+  const client=jira(config,async(url,init)=>{
+    calls.push([url,init]);
+    return mock(init.method==='POST'?{key:'BR-101'}:{key:'BR-42',fields:{summary:'parent',project:{id:'12'},issuetype:{subtask:false}}});
+  });
+  const p=await client.parent(' br-42 ');
+  assert.deepEqual(p,{key:'BR-42',project:'12',summary:'parent'});
+  await client.create({project:p.project,type:'21',title:'child',parent:p.key,sections:[]});
+  assert.deepEqual(JSON.parse(calls[1][1].body).fields.parent,{key:'BR-42'});
+  await assert.rejects(()=>client.parent('../other'),/상위 티켓 키/);
+  assert.equal(calls.length,2);
+});
+test('rejects selecting a subtask as a parent',async()=>{
+  const client=jira(config,async()=>mock({key:'BR-42',fields:{project:{id:'12'},issuetype:{subtask:true}}}));
+  await assert.rejects(()=>client.parent('BR-42'),/상위로 선택/);
+});
