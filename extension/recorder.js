@@ -1,6 +1,6 @@
 import {clip} from './store.js';
 let current;
-const flag = recording => chrome.runtime.sendMessage({to:'worker',action:'badge',recording}).catch(()=>{});
+const state = (recording, error) => chrome.runtime.sendMessage({to:'worker',action:'recordState',recording,error}).catch(()=>{});
 async function start({streamId,page}) {
   if(current)throw new Error('이미 녹화 중이에요.');
   const stream=await navigator.mediaDevices.getUserMedia({
@@ -23,13 +23,13 @@ async function start({streamId,page}) {
         try{
           if(invalid||!bytes)throw new Error('녹화 파일을 만들지 못했어요.');
           await clip('put',{blob:new Blob(chunks,{type:'video/webm'}),page,started,ms:Date.now()-started});
-          await chrome.storage.session.remove(['lastCaptureError']);
+          await state(false);
           resolve();
         } catch(e){
-          await chrome.storage.session.set({lastCaptureError:e.message}).catch(()=>{});
+          await state(false,e.message);
           reject(e);
         } finally {
-          current=undefined;await flag(false);
+          current=undefined;
         }
       };
     });
@@ -37,15 +37,15 @@ async function start({streamId,page}) {
     media.start(500);
     current={media,done};
     timer=setTimeout(()=>{if(media.state==='recording')media.stop();},120000);
-    await chrome.storage.session.remove('lastCaptureError');
-    await flag(true);
+    await state(true);
   }catch(e){stream.getTracks().forEach(t=>t.stop());throw e;}
 }
 chrome.runtime.onMessage.addListener((m,s,reply)=>{
   if(m?.to!=='recorder'||s.id!==chrome.runtime.id)return;
   (async()=>{
+    if(m.action==='status')return {recording:!!current};
     if(m.action==='start') await start(m);
     else if(m.action==='stop'&&current){const {media,done}=current;if(media.state==='recording')media.stop();await done;}
-  })().then(()=>reply({ok:true}),e=>reply({ok:false,error:e.message}));
+  })().then(data=>reply({ok:true,...data}),e=>reply({ok:false,error:e.message}));
   return true;
 });
