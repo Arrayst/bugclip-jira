@@ -5,3 +5,7 @@ Thumbs.db
 *.mp4
 node_modules/
 dist/
+android/.gradle/
+android/local.properties
+android/**/build/
+*.apk

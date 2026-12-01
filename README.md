@@ -28,3 +28,4 @@ python3 -m http.server 8080 --bind 127.0.0.1
 참고: [Chrome 탭 녹화](https://developer.chrome.com/docs/extensions/how-to/web-platform/screen-capture), [Jira Cloud 이슈](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/), [Jira Cloud 첨부](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-attachments/).
 
 Windows에서 설치·테스트하려면 [회사 PC 설치 가이드](WINDOWS.md)를 확인하세요.
+안드로이드 테스트용 앱은 [Android 설치 및 사용법](android/README.md)을 확인하세요.
