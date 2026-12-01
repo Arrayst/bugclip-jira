@@ -43,7 +43,7 @@ test('explicit create and attachment use chosen project and safe multipart',asyn
 test('does not leak server error text or retry writes automatically',async()=>{
   let calls=0;
   const client=jira(config,async()=>{calls++;return new Response('private service details',{status:403});});
-  await assert.rejects(client.attach('BR-42',new Blob(['demo'])),e=>e.status===403&&!e.message.includes('private service details'));
+  await assert.rejects(client.attach('BR-42',new Blob(['demo'],{type:'video/webm'})),e=>e.status===403&&!e.message.includes('private service details'));
   assert.equal(calls,1);
 });
 

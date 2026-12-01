@@ -10,7 +10,7 @@ test('launcher allows a registered origin only and opens a report only for a for
   globalThis.chrome = {
     runtime:{id:'sample',getURL:p=>base+p,onInstalled:hook,onStartup:hook,onMessage:{addListener:f=>{listener=f;}}},
     permissions:{contains:async ({origins})=>allowed&&origins[0]==='http://localhost/*',onRemoved:hook},
-    storage:{local:{get:async()=>local,set:async data=>{Object.assign(local,data);}}},
+    storage:{local:{get:async()=>local,set:async data=>{Object.assign(local,data);}},session:{set:async data=>{Object.assign(local,data);}}},
     tabs:{get:async()=>({...tab}),create:async data=>{opened.push(data);}},
     scripting:{getRegisteredContentScripts:async()=>spec?[spec]:[],registerContentScripts:async([x])=>{spec=x;},
       updateContentScripts:async([x])=>{spec=x;},unregisterContentScripts:async()=>{spec=undefined;},executeScript:async()=>[]}
@@ -36,7 +36,11 @@ test('launcher allows a registered origin only and opens a report only for a for
   assert.equal((await send('launcherOpen',page())).ok,false);
   allowed=true;
   assert.equal((await send('launcherOpen',page())).ok,true);
-  assert.deepEqual(opened,[{url:base+'report.html',windowId:2,index:2}]);
+  assert.equal(opened.length,1);
+  assert.match(opened[0].url,/report\.html#quick-[0-9a-f-]{36}$/);
+  assert.deepEqual(local[opened[0].url.split('#')[1]],{kind:'text',page:'http://localhost:8765',element:''});
+  assert.equal((await send('launcherPick',page(),{element:{tag:'button',bounds:[5,10,60,20],text:'private'}})).ok,true);
+  assert.deepEqual(local[opened[1].url.split('#')[1]],{kind:'text',page:'http://localhost:8765',element:'button · 화면 내 위치 5, 10, 60, 20'});
   assert.equal((await send('launcherSet',popup,{enabled:false,tabId:4,origin:'http://localhost:8765'})).ok,true);
   assert.equal(spec,undefined);
   assert.equal((await send('launcherAllowed',page())).enabled,false);

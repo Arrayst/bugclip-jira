@@ -1,3 +1,5 @@
+import {browserPage, elementDetails} from './capture.js';
+import {clip} from './store.js';
 import { safePage } from './jira.js';
 import { networkSnapshot } from './network.js';
 import { launcherOrigin, launcherOrigins, launcherPattern } from './launcher-sites.js';
@@ -47,18 +49,47 @@ async function ensureRecorder() {
   }).finally(()=>{opening=undefined;});
   await opening;
 }
-const editor = () => chrome.tabs.create({url:chrome.runtime.getURL('report.html')});
+const editor = (route='') => chrome.tabs.create({url:chrome.runtime.getURL('report.html'+route)});
+async function quickReport(tab, data, isShot=false){
+  const key='quick-'+crypto.randomUUID();
+  if(isShot)await clip('put',{...data,capturedAt:Date.now()},key);
+  else await chrome.storage.session.set({[key]:data});
+  await chrome.tabs.create({url:chrome.runtime.getURL('report.html#'+key),windowId:tab.windowId,index:tab.index+1});
+}
+async function screenshot(tab){
+  if(!tab?.id||!tab.active||!browserPage(tab.url))throw new Error('일반 웹 페이지에서 스크린샷을 찍어 주세요.');
+  const current=async()=>{
+    const [t]=await chrome.tabs.query({active:true,windowId:tab.windowId});
+    if(t?.id!==tab.id||t.url!==tab.url)throw new Error('탭이 바뀌었어요. 다시 시도해 주세요.');
+  };
+  await current();
+  // Hide the optional page launcher before capturing. Unknown pages have no launcher.
+  await chrome.tabs.sendMessage(tab.id,{to:'launcher',action:'hideForScreenshot'},{frameId:0}).catch(()=>{});
+  let url;
+  try{await current();url=await chrome.tabs.captureVisibleTab(tab.windowId,{format:'jpeg',quality:85});await current();}
+  finally{await chrome.tabs.sendMessage(tab.id,{to:'launcher',action:'restoreAfterScreenshot'},{frameId:0}).catch(()=>{});}
+  const blob=await (await fetch(url)).blob();
+  if(blob.type!=='image/jpeg'||blob.size>12*1024*1024)throw new Error('캡처 형식 또는 크기를 확인해 주세요.');
+  await quickReport(tab,{blob,page:browserPage(tab.url),kind:'image'},true);
+}
+chrome.commands?.onCommand.addListener((name,tab)=>{
+  if(name==='capture-shot')void screenshot(tab).catch(async e=>{
+    if(tab?.id&&browserPage(tab.url)) await quickReport(tab,{kind:'text',page:browserPage(tab.url),captureError:e.message});
+  }).catch(()=>{});
+});
 chrome.runtime.onMessage.addListener((m,s,reply)=>{
   if (m?.to!=='worker' || s.id !== chrome.runtime.id) return;
-  if(m.action==='launcherAllowed'||m.action==='launcherOpen'){
+  if(m.action==='launcherAllowed'||m.action==='launcherOpen'||m.action==='launcherPick'){
     if(s.frameId!==0||!Number.isInteger(s.tab?.id))return;
     (async()=>{
       const origin=launcherOrigin(s.url);
       const tab=await chrome.tabs.get(s.tab.id);
       const enabled=(m.action==='launcherAllowed'||tab.active)&&launcherOrigin(tab.url)===origin&&await allowedLauncher(origin);
-      if(m.action==='launcherOpen'){
+      if(m.action==='launcherOpen'||m.action==='launcherPick'){
         if(!enabled)throw new Error('이 사이트에서는 제보 버튼을 사용할 수 없어요.');
-        await chrome.tabs.create({url:chrome.runtime.getURL('report.html'),windowId:tab.windowId,index:tab.index+1});
+        const element=m.action==='launcherPick'?elementDetails(m.element):'';
+        if(m.action==='launcherPick'&&!element)throw new Error('요소를 확인하지 못했어요.');
+        await quickReport(tab,{kind:'text',page:browserPage(tab.url),element});
       }
       return {enabled};
     })().then(data=>reply({ok:true,...data}),()=>reply({ok:false}));
@@ -73,7 +104,7 @@ chrome.runtime.onMessage.addListener((m,s,reply)=>{
       return {recording:r.recording};
     }
     if(m.action==='launcherSet'){
-      if(s.url!==chrome.runtime.getURL('popup.html')||typeof m.enabled!=='boolean')throw new Error('잘못된 설정 요청이에요.');
+      if((s.url!==chrome.runtime.getURL('popup.html')&&s.url?.split('#')[0]!==chrome.runtime.getURL('launcher-setup.html'))||typeof m.enabled!=='boolean')throw new Error('잘못된 설정 요청이에요.');
       await queueLauncher(async()=>{
         const tab=await chrome.tabs.get(m.tabId);
         const origin=launcherOrigin(tab.url);
@@ -91,6 +122,11 @@ chrome.runtime.onMessage.addListener((m,s,reply)=>{
       return;
     }
     if(m.action==='editor') { await editor(); return; }
+    if(m.action==='screenshot'){
+      if(s.url!==chrome.runtime.getURL('popup.html'))throw new Error('확장 메뉴에서만 캡처할 수 있어요.');
+      const tab=await chrome.tabs.get(m.tabId);
+      await screenshot(tab); return;
+    }
     if(m.action==='recordState'){
       if(s.url!==chrome.runtime.getURL('recorder.html'))throw new Error('잘못된 녹화 상태 요청이에요.');
       if(m.error)await chrome.storage.session.set({lastCaptureError:m.error});
@@ -114,7 +150,7 @@ chrome.runtime.onMessage.addListener((m,s,reply)=>{
       }
       const r=await chrome.runtime.sendMessage({to:'recorder',action:'stop',network,networkUnavailable});
       if(!r?.ok) throw new Error(r?.error??'녹화를 종료하지 못했어요.');
-      await editor(); return;
+      await editor('#recording'); return;
     }
     if(m.action!=='start')throw new Error('지원하지 않는 요청이에요.');
     if(starting)throw new Error('녹화를 준비하고 있어요.');

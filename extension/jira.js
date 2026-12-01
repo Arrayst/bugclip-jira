@@ -10,9 +10,9 @@ export function safePage(value) {
   try { const u = new URL(value); return ['https:', 'http:'].includes(u.protocol) ? u.origin : ''; }
   catch { return ''; }
 }
-export function report({ steps, actual, expected, error, page, network }) {
+export function report({ steps, actual, expected, error, page, network, element }) {
   return [['재현 단계', steps], ['실제 결과', actual], ['기대 결과', expected],
-    ['오류 메모', error], ['페이지 출처', safePage(page)], ['네트워크 상태', network]]
+    ['오류 메모', error], ['찍은 요소', element], ['페이지 출처', safePage(page)], ['네트워크 상태', network]]
     .filter(([,v]) => v?.trim()).map(([k,v]) => [k,v.trim()]);
 }
 export function adf(sections) {
@@ -69,7 +69,8 @@ export function jira(config, transport = fetch) {
         summary:data.title.trim(),description:adf(data.sections),...(data.parent?{parent:{key:issueKey(data.parent)}}:{})}})}),
     attach: (key, blob) => {
       const body = new FormData();
-      body.append('file',blob,'bugclip.webm');
+      if(!['image/jpeg','video/webm'].includes(blob.type.split(';')[0]))throw new Error('지원하지 않는 파일 형식이에요.');
+      body.append('file',blob,blob.type==='image/jpeg'?'bugclip.jpg':'bugclip.webm');
       return call('issue/'+encodeURIComponent(key)+'/attachments',{method:'POST',body,headers:{'X-Atlassian-Token':'no-check'}});
     }
   };

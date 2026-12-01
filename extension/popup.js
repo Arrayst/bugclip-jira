@@ -33,7 +33,11 @@ async function initLauncher(){
     checkbox.disabled=true;
     try {
       // Request only the selected site and only from this user gesture.
-      if(enabled&&!await chrome.permissions.request({origins:[pattern]}))throw new Error('이 사이트 권한이 허용되지 않았어요.');
+      if(enabled&&!await chrome.permissions.contains({origins:[pattern]})){
+        const q=new URLSearchParams({origin,tab:String(tab.id)});
+        await chrome.tabs.create({url:chrome.runtime.getURL('launcher-setup.html#'+q)});
+        window.close();return;
+      }
       const r=await send('launcherSet',{tabId:tab.id,origin,enabled});
       if(!r?.ok)throw new Error(r?.error??'설정을 저장하지 못했어요.');
       hint.textContent=enabled?'오른쪽 아래에 제보 버튼을 표시해요.':'이 사이트의 제보 버튼을 숨겼어요.';
@@ -42,3 +46,14 @@ async function initLauncher(){
   };
 }
 initLauncher().catch(()=>{document.getElementById('launcherStatus').textContent='사이트 설정을 확인하지 못했어요.';});
+
+document.getElementById('shot').onclick=async()=>{
+  const button=document.getElementById('shot');
+  button.disabled=true;
+  try{
+    const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
+    const r=await send('screenshot',{tabId:tab?.id});
+    if(!r?.ok)throw new Error(r?.error??'스크린샷을 찍지 못했어요.');
+    window.close();
+  }catch(e){status.textContent=e.message;button.disabled=false;}
+};

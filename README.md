@@ -26,3 +26,5 @@ python3 -m http.server 8080 --bind 127.0.0.1
 가짜 데이터만 있는 `http://127.0.0.1:8080/extension/demo.html`에서 확장으로 녹화를 확인하세요. 위 서버는 샘플 페이지용입니다. 토큰이나 실서비스에 연결하기 전 로컬 녹화와 내보내기부터 확인하세요.
 
 참고: [Chrome 탭 녹화](https://developer.chrome.com/docs/extensions/how-to/web-platform/screen-capture), [Jira Cloud 이슈](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/), [Jira Cloud 첨부](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-attachments/).
+
+Windows에서 설치·테스트하려면 [회사 PC 설치 가이드](WINDOWS.md)를 확인하세요.
