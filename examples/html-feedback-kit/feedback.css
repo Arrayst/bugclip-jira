@@ -1,0 +1,44 @@
+/* 피드백 모드 — 디자인 아님 (검토 도구). feedback.js 와 함께 쓴다 */
+.fb-ui, .fb-ui * { box-sizing: border-box; font-family: var(--font-family, -apple-system, sans-serif); }
+.fb-toggle { position: fixed; right: 16px; bottom: 16px; z-index: 2147483000; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: #1F2937; color: #fff; font-size: 14px; font-weight: 500; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+.fb-toggle.is-on { background: #7C3AED; }
+.fb-toggle .fb-n { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: rgba(255,255,255,.22); display: inline-grid; place-items: center; font-size: 12px; }
+.fb-bar { position: fixed; right: 16px; bottom: 64px; z-index: 2147483000; width: 400px; max-height: calc(100vh - 96px); display: flex; flex-direction: column; background: #fff; color: #111827; border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.25); overflow: hidden; font-size: 13px; }
+.fb-bar[hidden] { display: none; }
+.fb-bar__head { padding: 12px 14px; background: #7C3AED; color: #fff; display: flex; flex-direction: column; gap: 2px; }
+.fb-bar__head b { font-size: 14px; }
+.fb-bar__head span { font-size: 12px; opacity: .85; }
+.fb-bar__list { overflow: auto; padding: 6px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.fb-empty { padding: 18px 10px; color: #6B7280; text-align: center; line-height: 1.5; }
+.fb-item { display: flex; gap: 10px; padding: 10px; border-radius: 8px; cursor: pointer; }
+.fb-item:hover { background: #F5F3FF; }
+.fb-item.is-other { opacity: .5; }
+.fb-item__no { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #7C3AED; color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 600; }
+.fb-item__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.fb-item__target { font-size: 12px; color: #6B7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fb-item__memo { white-space: pre-wrap; word-break: keep-all; line-height: 1.45; }
+.fb-item__acts { display: flex; gap: 8px; font-size: 12px; color: #7C3AED; }
+.fb-item__acts button { all: unset; cursor: pointer; } .fb-item__acts button:hover { text-decoration: underline; }
+.fb-bar__foot { display: flex; gap: 6px; padding: 10px; border-top: 1px solid #EEE; flex-wrap: wrap; }
+.fb-btn { height: 32px; padding: 0 12px; border-radius: 8px; border: 0; cursor: pointer; font-size: 13px; font-weight: 500; background: #F3F4F6; color: #111827; }
+.fb-btn--main { background: #7C3AED; color: #fff; }
+.fb-btn--ghost { background: transparent; color: #6B7280; margin-left: auto; }
+.fb-btn:disabled { opacity: .4; cursor: default; }
+/* 고르기 */
+.fb-hover { position: absolute; z-index: 2147482990; pointer-events: none; border: 2px solid #7C3AED; background: rgba(124,58,237,.08); border-radius: 4px; transition: all .05s; }
+.fb-hover__tag { position: absolute; left: -2px; top: -22px; padding: 2px 6px; border-radius: 4px; background: #7C3AED; color: #fff; font-size: 11px; white-space: nowrap; }
+body.fb-on, body.fb-on * { cursor: crosshair !important; }
+body.fb-on .fb-ui, body.fb-on .fb-ui * { cursor: auto !important; }
+/* 핀 */
+.fb-pin { position: absolute; z-index: 2147482995; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50% 50% 50% 0; background: #7C3AED; color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 600; box-shadow: 0 2px 6px rgba(0,0,0,.3); cursor: pointer !important; border: 2px solid #fff; }
+.fb-flash { outline: 3px solid #7C3AED !important; outline-offset: 2px; transition: outline-color .6s; }
+/* 메모 창 */
+.fb-pop { position: absolute; z-index: 2147483001; width: 340px; background: #fff; color: #111827; border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.28); padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+.fb-pop__crumbs { display: flex; flex-wrap: wrap; gap: 4px; }
+.fb-pop__crumbs button { all: unset; cursor: pointer; padding: 2px 8px; border-radius: 999px; background: #F3F4F6; font-size: 12px; color: #374151; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fb-pop__crumbs button.is-on { background: #7C3AED; color: #fff; }
+.fb-pop__meta { font-size: 12px; color: #6B7280; }
+.fb-pop textarea { width: 100%; min-height: 84px; resize: vertical; border: 1px solid #DDD6FE; border-radius: 8px; padding: 8px; font-size: 14px; line-height: 1.45; outline: none; }
+.fb-pop textarea:focus { border-color: #7C3AED; box-shadow: 0 0 0 3px rgba(124,58,237,.18); }
+.fb-pop__acts { display: flex; gap: 6px; justify-content: flex-end; }
+.fb-pop__hint { font-size: 11px; color: #9CA3AF; margin-right: auto; align-self: center; }

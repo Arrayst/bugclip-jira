@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주문 목록</title>
+<link rel="stylesheet" href="feedback.css">
+<style>
+  :root { --font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: var(--font-family); background: #F4F5F7; color: #1F2329; }
+  /* 검토용 틀(.tool) — 화면 디자인이 아니라 상태를 고르는 곳. 피드백 대상에서 빠진다 */
+  .tool { display: flex; gap: 8px; align-items: center; padding: 12px 24px; background: #E6E8EC; font-size: 14px; }
+  .screen { max-width: 480px; margin: 32px auto; padding: 0 16px; }
+  h1 { font-size: 24px; line-height: 32px; }
+  .list { list-style: none; padding: 0; margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .row { display: flex; justify-content: space-between; padding: 16px; border-radius: 12px; background: #fff; }
+  .row b { font-size: 16px; } .row span { color: #6B7280; font-size: 14px; }
+  .empty, .error { margin-top: 24px; padding: 32px 16px; border-radius: 12px; background: #fff; text-align: center; color: #6B7280; }
+  .error { color: #B42318; }
+  button { margin-top: 12px; padding: 10px 16px; border: 0; border-radius: 8px; background: #1F2329; color: #fff; font: inherit; }
+</style>
+</head>
+<body>
+<!-- 1) 상태 고르기: id="state" 인 select 가 있으면 메모마다 그때 상태가 기록되고, 번호 핀도 그 상태에서만 보인다 -->
+<div class="tool">상태
+  <select id="state">
+    <option value="list">기본</option>
+    <option value="empty">빈 목록</option>
+    <option value="error">불러오기 실패</option>
+  </select>
+</div>
+<main class="screen" id="screen"></main>
+
+<script>
+  // 2) 상태별 화면 — ?state=empty 또는 #empty 로 바로 열 수 있게 한다(링크 공유 · 자동 검사용)
+  // 3) data-cmp = 영역 이름, data-fig = 컴포넌트 이름(Figma 이름을 쓰면 대조가 쉬움), data-variant = 변형 — 메모에 이 이름이 찍힌다
+  const VIEWS = {
+    list: () => `<h1>주문 목록</h1>
+      <ul class="list" data-cmp="주문 목록">
+        <li class="row" data-fig="List Row" data-variant="State=Default"><b>운동화 1켤레</b><span>배송 중</span></li>
+        <li class="row" data-fig="List Row" data-variant="State=Default"><b>티셔츠 2장</b><span>배송 완료</span></li>
+      </ul>`,
+    empty: () => `<h1>주문 목록</h1><div class="empty" data-fig="Empty State">주문한 상품이 없습니다.</div>`,
+    error: () => `<h1>주문 목록</h1><div class="error" data-fig="Error State">목록을 불러오지 못했습니다.<br><button data-fig="Button" data-variant="Type=Primary">다시 시도</button></div>`,
+  };
+  const sel = document.getElementById('state');
+  function show(k) { if (!VIEWS[k]) k = 'list'; sel.value = k; document.getElementById('screen').innerHTML = VIEWS[k](); }
+  sel.onchange = () => { history.replaceState(null, '', '#' + sel.value); show(sel.value); };
+  show(new URLSearchParams(location.search).get('state') || location.hash.slice(1));
+</script>
+<!-- 4) 피드백 도구 — 이 두 줄(위 link + 아래 script)만 넣으면 오른쪽 아래에 [피드백] 버튼이 생긴다 -->
+<script src="feedback.js" defer></script>
+</body>
+</html>

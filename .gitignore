@@ -1,0 +1,7 @@
+.DS_Store
+Thumbs.db
+.env*
+*.webm
+*.mp4
+node_modules/
+dist/

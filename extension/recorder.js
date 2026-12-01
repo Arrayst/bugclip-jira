@@ -1,0 +1,51 @@
+import {clip} from './store.js';
+let current;
+const flag = recording => chrome.runtime.sendMessage({to:'worker',action:'badge',recording}).catch(()=>{});
+async function start({streamId,page}) {
+  if(current)throw new Error('이미 녹화 중이에요.');
+  const stream=await navigator.mediaDevices.getUserMedia({
+    audio:false,video:{mandatory:{chromeMediaSource:'tab',chromeMediaSourceId:streamId,maxWidth:1600,maxHeight:1000,maxFrameRate:20}}
+  });
+  let media;
+  try {
+    media=new MediaRecorder(stream,{mimeType:'video/webm',videoBitsPerSecond:1000000});
+    const chunks=[];
+    let bytes=0, timer, invalid=false;
+    const started=Date.now();
+    media.ondataavailable=e=>{
+      if(e.data.size){chunks.push(e.data);bytes+=e.data.size;}
+      if(bytes>30*1024*1024&&media.state==='recording')media.stop();
+    };
+    const done=new Promise((resolve,reject)=>{
+      media.onerror=()=>{invalid=true;};
+      media.onstop=async()=>{
+        clearTimeout(timer);stream.getTracks().forEach(t=>t.stop());
+        try{
+          if(invalid||!bytes)throw new Error('녹화 파일을 만들지 못했어요.');
+          await clip('put',{blob:new Blob(chunks,{type:'video/webm'}),page,started,ms:Date.now()-started});
+          await chrome.storage.session.remove(['lastCaptureError']);
+          resolve();
+        } catch(e){
+          await chrome.storage.session.set({lastCaptureError:e.message}).catch(()=>{});
+          reject(e);
+        } finally {
+          current=undefined;await flag(false);
+        }
+      };
+    });
+    done.catch(()=>{});
+    media.start(500);
+    current={media,done};
+    timer=setTimeout(()=>{if(media.state==='recording')media.stop();},120000);
+    await chrome.storage.session.remove('lastCaptureError');
+    await flag(true);
+  }catch(e){stream.getTracks().forEach(t=>t.stop());throw e;}
+}
+chrome.runtime.onMessage.addListener((m,s,reply)=>{
+  if(m?.to!=='recorder'||s.id!==chrome.runtime.id)return;
+  (async()=>{
+    if(m.action==='start') await start(m);
+    else if(m.action==='stop'&&current){const {media,done}=current;if(media.state==='recording')media.stop();await done;}
+  })().then(()=>reply({ok:true}),e=>reply({ok:false,error:e.message}));
+  return true;
+});

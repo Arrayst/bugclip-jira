@@ -1,0 +1,21 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BugClip | 버그 리포트</title><link rel="stylesheet" href="ui.css"></head><body>
+<header><div><span class="brand">BUGCLIP / QA WORKSPACE</span><h1>버그 리포트</h1><p>녹화와 재현 정보를 한 번에 Jira로.</p></div><span class="pill">LOCAL DRAFT</span></header>
+<main>
+<section class="card evidence"><div class="heading"><span class="step">01</span><h2>녹화 미리보기</h2></div><p id="clipInfo">녹화 없음. 탭에서 확장 아이콘을 눌러 시작하세요.</p>
+<video id="preview" controls playsinline hidden></video><div class="row"><a id="download" class="muted" hidden download="bugclip.webm">WebM 저장</a><button type="button" class="muted" id="discard" hidden>녹화 삭제</button></div>
+<label class="inline"><input type="checkbox" id="attach" disabled> Jira에 녹화 첨부</label><small>영상을 먼저 확인하세요. 화면에 보이는 계정 정보나 개인정보도 녹화될 수 있어요.</small></section>
+<section class="card notes"><div class="heading"><span class="step">02</span><h2>무슨 문제가 있었나요?</h2></div>
+<label>제목 <input id="title" maxlength="180" placeholder="예: 결제 확인에서 로딩이 멈춤"></label>
+<label>재현 단계 <textarea id="steps" rows="3" maxlength="5000" placeholder="1. 주문 목록 열기&#10;2. 결제 확인 선택"></textarea></label>
+<div class="pair"><label>실제 결과 <textarea id="actual" rows="3" maxlength="3000"></textarea></label><label>기대 결과 <textarea id="expected" rows="3" maxlength="3000"></textarea></label></div>
+<label>오류 메시지·추가 메모 <textarea id="error" rows="3" maxlength="4000" placeholder="필요한 오류만 붙여넣으세요. 토큰·개인정보는 넣지 마세요."></textarea></label>
+<label class="inline"><input type="checkbox" id="includePage"> 녹화한 사이트의 도메인 포함</label><button type="button" class="muted" id="export">Markdown 저장</button></section>
+<section class="card destination"><div class="heading"><span class="step">03</span><h2>어디로 보낼까요?</h2></div>
+<p>Jira Cloud 전용. 연결만 해서는 이슈나 영상이 전송되지 않아요.</p>
+<form id="connect"><div class="pair"><label>Jira 사이트 <input type="url" id="site" placeholder="https://팀이름.atlassian.net" required></label><label>Atlassian 이메일 <input type="email" id="email" autocomplete="off" required></label></div>
+<label>API 토큰 <input id="token" type="password" autocomplete="off" required></label>
+<small>토큰을 저장하지 않아요. 이 화면을 닫으면 다시 입력해야 해요.</small><div class="row"><button type="submit" class="muted">연결하고 프로젝트 불러오기</button></div></form>
+<div class="pair"><label>프로젝트 <select id="project" disabled><option value="">프로젝트 선택</option></select></label><label>이슈 유형 <select id="type" disabled><option value="">유형 선택</option></select></label></div>
+<button type="button" id="submit" disabled>Jira 이슈 만들기</button><button type="button" id="retry" class="muted" hidden>영상만 다시 첨부</button>
+<div id="status" role="status" aria-live="polite"></div><a id="issue" target="_blank" rel="noopener noreferrer" hidden></a></section>
+</main><script type="module" src="report.js"></script></body></html>
