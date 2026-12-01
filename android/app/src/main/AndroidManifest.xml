@@ -4,7 +4,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <application android:label="BugClip QA" android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@style/AppTheme" android:icon="@android:drawable/ic_menu_edit">
+    <application android:label="BugClip QA" android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@style/AppTheme" android:icon="@drawable/bugclip_icon">
         <activity android:name=".ReportActivity" android:exported="true" android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
