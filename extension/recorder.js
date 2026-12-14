@@ -1,4 +1,5 @@
 import {clip} from './store.js';
+import {pickVideoType} from './report-format.js';
 let current;
 const state = (recording, error) => chrome.runtime.sendMessage({to:'worker',action:'recordState',recording,error}).catch(()=>{});
 async function start({streamId,page,tabId}) {
@@ -8,7 +9,8 @@ async function start({streamId,page,tabId}) {
   });
   let media;
   try {
-    media=new MediaRecorder(stream,{mimeType:'video/webm',videoBitsPerSecond:1000000});
+    const videoType=pickVideoType(t=>MediaRecorder.isTypeSupported(t));
+    media=new MediaRecorder(stream,{mimeType:videoType.recorder,videoBitsPerSecond:1000000});
     const chunks=[];
     let bytes=0, timer, invalid=false;
     const extras={};
@@ -23,7 +25,7 @@ async function start({streamId,page,tabId}) {
         clearTimeout(timer);stream.getTracks().forEach(t=>t.stop());
         try{
           if(invalid||!bytes)throw new Error('녹화 파일을 만들지 못했어요.');
-          await clip('put',{blob:new Blob(chunks,{type:'video/webm'}),page,started,ms:Date.now()-started,...extras});
+          await clip('put',{blob:new Blob(chunks,{type:videoType.blob}),page,started,ms:Date.now()-started,...extras});
           await state(false);
           resolve();
         } catch(e){

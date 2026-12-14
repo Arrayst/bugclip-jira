@@ -1,0 +1,23 @@
+{
+  "name": "cloudId 형식이 틀리면 Atlassian API 주소로 보내지 않음",
+  "site": "https://demo.atlassian.net",
+  "responses": {
+    "site": 401,
+    "tenantInfo": {
+      "status": 200,
+      "body": {
+        "cloudId": "../../evil"
+      }
+    },
+    "gateway": 200
+  },
+  "expected": {
+    "base": null,
+    "error": "이메일과 API 토큰을 확인해 주세요. 범위 포함 토큰이면 read:jira-work, write:jira-work가 있어야 해요.",
+    "calls": [
+      "site:myself",
+      "tenantInfo"
+    ]
+  },
+  "note": "responses.site는 사이트 주소의 계정 확인(/myself) 응답 상태. 200이면 같은 주소로 프로젝트를 불러온다. 범위 포함 토큰은 사이트 주소에서 익명 처리되어 프로젝트 목록이 비어 올 수 있으므로 프로젝트 목록으로 판별하지 않는다."
+}

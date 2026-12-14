@@ -1,0 +1,62 @@
+{
+  "name": "blank-title-no-environment",
+  "platform": "iOS",
+  "input": {
+    "title": "   ",
+    "steps": "",
+    "actual": "앱 종료됨",
+    "expected": "",
+    "error": "",
+    "element": "",
+    "page": "file:///private/report",
+    "network": "",
+    "environment": ""
+  },
+  "expected": {
+    "error": null,
+    "title": "앱 종료됨",
+    "sections": [
+      [
+        "실제 결과",
+        "앱 종료됨"
+      ]
+    ],
+    "adf": {
+      "type": "doc",
+      "version": 1,
+      "content": [
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "실제 결과"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "앱 종료됨"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "BugClip · iOS"
+            }
+          ]
+        }
+      ]
+    },
+    "markdown": "# 앱 종료됨\n\n## 실제 결과\n\n앱 종료됨\n"
+  }
+}

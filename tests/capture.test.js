@@ -21,7 +21,7 @@ test('default parents are isolated per QA site and Jira workspace',()=>{
 });
 test('Jira image is sent as JPEG and never treated as a video',async()=>{
   const api=jira({site:'https://sample.atlassian.net',email:'test@example.com',token:'test'},async(_url,init)=>{
-    assert.equal(init.body.get('file').name,'bugclip.jpg');
+    assert.equal(init.body.get('file').name,'bugclip-1.jpg');
     return new Response('[]');
   });
   await api.attach('BUG-1',new Blob(['image'],{type:'image/jpeg'}));

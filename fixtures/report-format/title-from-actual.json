@@ -1,0 +1,96 @@
+{
+  "name": "title-from-actual",
+  "platform": "웹",
+  "input": {
+    "title": "",
+    "steps": "",
+    "actual": "\n  저장 버튼 무반응  \n콘솔 오류 있음",
+    "expected": "저장된다",
+    "error": "",
+    "element": "",
+    "page": "",
+    "network": "",
+    "environment": ""
+  },
+  "expected": {
+    "error": null,
+    "title": "저장 버튼 무반응",
+    "sections": [
+      [
+        "실제 결과",
+        "저장 버튼 무반응  \n콘솔 오류 있음"
+      ],
+      [
+        "기대 결과",
+        "저장된다"
+      ]
+    ],
+    "adf": {
+      "type": "doc",
+      "version": 1,
+      "content": [
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "실제 결과"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "저장 버튼 무반응  "
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "콘솔 오류 있음"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "기대 결과"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "저장된다"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "BugClip · 웹"
+            }
+          ]
+        }
+      ]
+    },
+    "markdown": "# 저장 버튼 무반응\n\n## 실제 결과\n\n저장 버튼 무반응  \n콘솔 오류 있음\n\n## 기대 결과\n\n저장된다\n"
+  }
+}

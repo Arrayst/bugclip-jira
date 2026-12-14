@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {site,safePage,report,adf,jira} from '../extension/jira.js';
+import {site,safePage,jira} from '../extension/jira.js';
+import {buildReport,toAdf} from '../extension/report-format.js';
 const config={site:'https://demo.atlassian.net',email:'qa@example.com',token:'dummy'};
 const mock=body=>new Response(JSON.stringify(body),{headers:{'Content-Type':'application/json'}});
 test('restrict Jira destination and reduce page URLs to origin',()=>{
@@ -12,7 +13,7 @@ test('restrict Jira destination and reduce page URLs to origin',()=>{
   assert.equal(safePage('file:///home/report'),'');
 });
 test('structured report retains multiline text as text, not markup',()=>{
-  const d=adf(report({steps:'눌러보기\n<test>',expected:'완료',actual:'오류',error:'',page:'https://private.example/path'}));
+  const d=toAdf(buildReport({steps:'눌러보기\n<test>',expected:'완료',actual:'오류',error:'',page:'https://private.example/path'},{platform:'웹'}));
   assert.equal(d.type,'doc');
   assert(d.content.some(x=>x.type==='paragraph'&&x.content[0]?.text==='<test>'));
   assert(!JSON.stringify(d).includes('/path'));
@@ -28,17 +29,23 @@ test('fetches paginated projects and available issue types',async()=>{
 });
 test('explicit create and attachment use chosen project and safe multipart',async()=>{
   const calls=[];const client=jira(config,async (url,init)=>{calls.push([url,init]);return mock({key:'BR-42'});});
-  const r=await client.create({project:'123',type:'456',title:'샘플 오류',sections:[['실제 결과','끊김']]});
+  const report=buildReport({actual:'끊김'},{platform:'웹'});
+  const r=await client.create({project:'123',type:'456',title:report.title,description:toAdf(report)});
   await client.attach(r.key,new Blob(['demo'],{type:'video/webm'}));
-  const [create,upload]=calls;
+  await client.attach(r.key,new Blob(['demo'],{type:'image/jpeg'}),'bugclip-2.jpg');
+  const [create,upload,second]=calls;
   assert.equal(create[0],config.site+'/rest/api/3/issue');
   assert.equal(create[1].redirect,'error');
   assert.equal(create[1].credentials,'omit');
   const body=JSON.parse(create[1].body).fields;
-  assert.equal(body.project.id,'123');assert.equal(body.issuetype.id,'456');assert.equal(body.description.type,'doc');
+  assert.equal(body.project.id,'123');assert.equal(body.issuetype.id,'456');
+  assert.equal(body.summary,'끊김');
+  assert.deepEqual(body.description,toAdf(report));
+  assert.equal(body.description.content.at(-1).content[0].text,'BugClip · 웹');
   assert.equal(upload[0],config.site+'/rest/api/3/issue/BR-42/attachments');
   assert.equal(upload[1].headers['X-Atlassian-Token'],'no-check');
-  assert.equal(upload[1].body.get('file').name,'bugclip.webm');
+  assert.equal(upload[1].body.get('file').name,'bugclip-1.webm');
+  assert.equal(second[1].body.get('file').name,'bugclip-2.jpg');
 });
 test('does not leak server error text or retry writes automatically',async()=>{
   let calls=0;
@@ -55,7 +62,7 @@ test('resolves a parent key and puts that verified parent on a child payload',as
   });
   const p=await client.parent(' br-42 ');
   assert.deepEqual(p,{key:'BR-42',project:'12',summary:'parent'});
-  await client.create({project:p.project,type:'21',title:'child',parent:p.key,sections:[]});
+  await client.create({project:p.project,type:'21',title:'child',parent:p.key,description:toAdf(buildReport({actual:'child'},{platform:'웹'}))});
   assert.deepEqual(JSON.parse(calls[1][1].body).fields.parent,{key:'BR-42'});
   await assert.rejects(()=>client.parent('../other'),/상위 티켓 키/);
   assert.equal(calls.length,2);

@@ -1,0 +1,16 @@
+{
+  "name": "일반 토큰 연결은 base를 넣지 않음, 상위 없음",
+  "now": 1796200000000,
+  "input": {
+    "config": {
+      "site": "https://demo.atlassian.net",
+      "email": "qa@example.com",
+      "token": "tok",
+      "base": "https://demo.atlassian.net"
+    },
+    "project": "10001",
+    "parent": "",
+    "includeToken": true
+  },
+  "expected": "bugclip://setup?v=1&site=https%3A%2F%2Fdemo.atlassian.net&email=qa%40example.com&token=tok&project=10001&exp=1796200600"
+}

@@ -1,0 +1,230 @@
+{
+  "name": "all-sections-order",
+  "platform": "웹",
+  "input": {
+    "title": " 결제 멈춤 ",
+    "steps": "1. 열기\r\n2. 누르기",
+    "actual": "로딩 계속",
+    "expected": "완료 화면",
+    "error": "   ",
+    "element": "button · 화면 내 위치 10, 20, 30, 40",
+    "page": "https://qa.example.com/orders?token=secret#x",
+    "network": "Fetch/XHR: 3건\nHTTP 4xx: 1건",
+    "environment": "BugClip 웹 0.4.0 · Chrome 131 · Windows · 1920×1080"
+  },
+  "expected": {
+    "error": null,
+    "title": "결제 멈춤",
+    "sections": [
+      [
+        "재현 단계",
+        "1. 열기\n2. 누르기"
+      ],
+      [
+        "실제 결과",
+        "로딩 계속"
+      ],
+      [
+        "기대 결과",
+        "완료 화면"
+      ],
+      [
+        "찍은 요소",
+        "button · 화면 내 위치 10, 20, 30, 40"
+      ],
+      [
+        "페이지 출처",
+        "https://qa.example.com"
+      ],
+      [
+        "네트워크 상태",
+        "Fetch/XHR: 3건\nHTTP 4xx: 1건"
+      ],
+      [
+        "테스트 환경",
+        "BugClip 웹 0.4.0 · Chrome 131 · Windows · 1920×1080"
+      ]
+    ],
+    "adf": {
+      "type": "doc",
+      "version": 1,
+      "content": [
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "재현 단계"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "1. 열기"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "2. 누르기"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "실제 결과"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "로딩 계속"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "기대 결과"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "완료 화면"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "찍은 요소"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "button · 화면 내 위치 10, 20, 30, 40"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "페이지 출처"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "https://qa.example.com"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "네트워크 상태"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Fetch/XHR: 3건"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "HTTP 4xx: 1건"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "테스트 환경"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "BugClip 웹 0.4.0 · Chrome 131 · Windows · 1920×1080"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "BugClip · 웹"
+            }
+          ]
+        }
+      ]
+    },
+    "markdown": "# 결제 멈춤\n\n## 재현 단계\n\n1. 열기\n2. 누르기\n\n## 실제 결과\n\n로딩 계속\n\n## 기대 결과\n\n완료 화면\n\n## 찍은 요소\n\nbutton · 화면 내 위치 10, 20, 30, 40\n\n## 페이지 출처\n\nhttps://qa.example.com\n\n## 네트워크 상태\n\nFetch/XHR: 3건\nHTTP 4xx: 1건\n\n## 테스트 환경\n\nBugClip 웹 0.4.0 · Chrome 131 · Windows · 1920×1080\n"
+  }
+}

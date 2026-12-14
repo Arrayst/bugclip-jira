@@ -1,0 +1,17 @@
+{
+  "name": "사이트 403은 판별하지 않고 권한 오류",
+  "site": "https://demo.atlassian.net",
+  "responses": {
+    "site": 403,
+    "tenantInfo": null,
+    "gateway": null
+  },
+  "expected": {
+    "base": null,
+    "error": "프로젝트 또는 첨부 권한이 없습니다.",
+    "calls": [
+      "site:myself"
+    ]
+  },
+  "note": "responses.site는 사이트 주소의 계정 확인(/myself) 응답 상태. 200이면 같은 주소로 프로젝트를 불러온다. 범위 포함 토큰은 사이트 주소에서 익명 처리되어 프로젝트 목록이 비어 올 수 있으므로 프로젝트 목록으로 판별하지 않는다."
+}

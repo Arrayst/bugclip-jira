@@ -1,0 +1,80 @@
+{
+  "name": "최근 보낸 곳: 최대 5개, 최근 순, 중복 제거, 같은 프로젝트만 맨 위",
+  "remember": {
+    "start": [
+      {
+        "key": "QA-1",
+        "label": "QA-1 · 에픽 · 오래된",
+        "project": "10"
+      }
+    ],
+    "add": [
+      {
+        "key": "QA-3",
+        "label": "QA-3 · 에픽 · 결제 QA",
+        "project": "10"
+      },
+      {
+        "key": "OPS-2",
+        "label": "OPS-2 · 작업 · 배포",
+        "project": "20"
+      },
+      {
+        "key": "QA-1",
+        "label": "QA-1 · 에픽 · 오래된",
+        "project": "10"
+      },
+      {
+        "key": "QA-4",
+        "label": "QA-4 · 작업 · a",
+        "project": "10"
+      },
+      {
+        "key": "QA-5",
+        "label": "QA-5 · 작업 · b",
+        "project": "10"
+      },
+      {
+        "key": "QA-6",
+        "label": "QA-6 · 작업 · c",
+        "project": "10"
+      }
+    ],
+    "expectedKeys": [
+      "QA-6",
+      "QA-5",
+      "QA-4",
+      "QA-1",
+      "OPS-2"
+    ]
+  },
+  "merge": {
+    "project": "10",
+    "candidates": [
+      {
+        "key": "QA-3",
+        "label": "QA-3 · 에픽 · 결제 QA"
+      },
+      {
+        "key": "QA-5",
+        "label": "QA-5 · 작업 · b"
+      },
+      {
+        "key": "QA-10",
+        "label": "QA-10 · 작업 · 로그인 개선"
+      }
+    ],
+    "expected": {
+      "recent": [
+        "QA-6",
+        "QA-5",
+        "QA-4",
+        "QA-1"
+      ],
+      "rest": [
+        "QA-3",
+        "QA-10"
+      ]
+    }
+  }
+}

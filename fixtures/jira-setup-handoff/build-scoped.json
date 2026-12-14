@@ -1,0 +1,16 @@
+{
+  "name": "범위 포함 토큰 연결은 base까지 넘김",
+  "now": 1796200000000,
+  "input": {
+    "config": {
+      "site": "https://demo.atlassian.net",
+      "email": "qa@example.com",
+      "token": "ATATT3x-abc_DEF=",
+      "base": "https://api.atlassian.com/ex/jira/0f9c2a6e-1b3d-4e5f-8a7b-9c0d1e2f3a4b"
+    },
+    "project": "10001",
+    "parent": "qa-3",
+    "includeToken": true
+  },
+  "expected": "bugclip://setup?v=1&site=https%3A%2F%2Fdemo.atlassian.net&email=qa%40example.com&token=ATATT3x-abc_DEF%3D&base=https%3A%2F%2Fapi.atlassian.com%2Fex%2Fjira%2F0f9c2a6e-1b3d-4e5f-8a7b-9c0d1e2f3a4b&project=10001&parent=QA-3&exp=1796200600"
+}

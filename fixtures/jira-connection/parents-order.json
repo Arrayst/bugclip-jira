@@ -1,0 +1,80 @@
+{
+  "name": "에픽 먼저, 같은 계층은 최근 수정 순, 하위 작업 제외",
+  "input": {
+    "issues": [
+      {
+        "key": "QA-10",
+        "fields": {
+          "summary": "로그인 개선",
+          "issuetype": {
+            "name": "작업",
+            "hierarchyLevel": 0,
+            "subtask": false
+          }
+        }
+      },
+      {
+        "key": "QA-3",
+        "fields": {
+          "summary": "결제 QA",
+          "issuetype": {
+            "name": "에픽",
+            "hierarchyLevel": 1,
+            "subtask": false
+          }
+        }
+      },
+      {
+        "key": "QA-12",
+        "fields": {
+          "summary": "하위 버그",
+          "issuetype": {
+            "name": "버그 (하위)",
+            "hierarchyLevel": -1,
+            "subtask": true
+          }
+        }
+      },
+      {
+        "key": "QA-8",
+        "fields": {
+          "summary": "  주문 <목록>  ",
+          "issuetype": {
+            "name": "스토리",
+            "hierarchyLevel": 0,
+            "subtask": false
+          }
+        }
+      },
+      {
+        "key": "QA-1",
+        "fields": {
+          "summary": "2분기 출시",
+          "issuetype": {
+            "name": "Epic",
+            "hierarchyLevel": 1,
+            "subtask": false
+          }
+        }
+      }
+    ]
+  },
+  "expected": [
+    {
+      "key": "QA-3",
+      "label": "QA-3 · 에픽 · 결제 QA"
+    },
+    {
+      "key": "QA-1",
+      "label": "QA-1 · Epic · 2분기 출시"
+    },
+    {
+      "key": "QA-10",
+      "label": "QA-10 · 작업 · 로그인 개선"
+    },
+    {
+      "key": "QA-8",
+      "label": "QA-8 · 스토리 · 주문 <목록>"
+    }
+  ]
+}

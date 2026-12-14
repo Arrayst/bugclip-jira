@@ -1,0 +1,62 @@
+{
+  "name": "missing-actual",
+  "platform": "웹",
+  "input": {
+    "title": "",
+    "steps": "열기",
+    "actual": " \n ",
+    "expected": "",
+    "error": "",
+    "element": "",
+    "page": "",
+    "network": "",
+    "environment": ""
+  },
+  "expected": {
+    "error": "실제 결과를 적어 주세요.",
+    "title": "",
+    "sections": [
+      [
+        "재현 단계",
+        "열기"
+      ]
+    ],
+    "adf": {
+      "type": "doc",
+      "version": 1,
+      "content": [
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "재현 단계"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "열기"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "BugClip · 웹"
+            }
+          ]
+        }
+      ]
+    },
+    "markdown": "# 버그 리포트\n\n## 재현 단계\n\n열기\n"
+  }
+}

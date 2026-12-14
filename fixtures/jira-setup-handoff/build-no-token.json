@@ -1,0 +1,15 @@
+{
+  "name": "토큰 빼기",
+  "now": 1796200000000,
+  "input": {
+    "config": {
+      "site": "https://demo.atlassian.net",
+      "email": "qa@example.com",
+      "token": "tok"
+    },
+    "project": "",
+    "parent": "QA-3",
+    "includeToken": false
+  },
+  "expected": "bugclip://setup?v=1&site=https%3A%2F%2Fdemo.atlassian.net&email=qa%40example.com&parent=QA-3&exp=1796200600"
+}
